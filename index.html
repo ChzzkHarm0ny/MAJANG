@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d15"><meta name="description" content="마장전 공식 경기 일정, 역대 경기와 선수 전적, 다시보기.">
+<title>마장전 | 끝장전</title><link rel="icon" href="assets/majang/logo.webp"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="shell header-inner">
+<a class="brand" href="#home" aria-label="마장전 홈"><img src="assets/majang/logo.webp" alt="마장전"></a>
+<nav aria-label="주 메뉴"><a href="#home" data-tab="home">홈</a><a href="#history" data-tab="history">경기 기록</a><a href="#vod" data-tab="vod">VOD</a><a href="#players" data-tab="players">선수 데이터</a></nav>
+<a id="admin" class="admin" target="_blank" rel="noopener noreferrer">관리자 <span>↗</span></a>
+</div></header>
+<main class="shell" id="main">
+<div id="notice" class="notice" hidden></div>
+<div id="app" aria-live="off"></div>
+</main>
+<footer><div class="shell footer-inner"><div><img src="assets/majang/logo.webp" alt=""><span id="host">주최 마루엘</span></div><div class="sync"><span id="status" role="status">데이터 연결 중</span><button id="refresh" type="button">새로고침</button></div></div></footer>
+<script src="config.js"></script><script src="snapshot.js"></script><script src="app.js"></script>
+</body></html>
