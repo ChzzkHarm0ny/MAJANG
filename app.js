@@ -48,17 +48,21 @@ function personalMatches(name){
  });
 }
 function personalHistory(name){
- const rows=personalMatches(name);
- const cards=rows.map(m=>{
-  const e=m.e,kind=m.result,labels={win:'매치 승',loss:'매치 패',live:'진행 중'};
-  const sets=m.sets.map((r,i)=>{
-   const k=r.valid?(r['승자']===name?'win':'loss'):'pending';
-   return '<div class="personal-set '+k+'"><span class="personal-set-no">'+String(i+1).padStart(2,'0')+' SET</span><strong>'+E(r['맵']||'—')+'</strong><span class="personal-set-result">'+({win:'승',loss:'패',pending:'미입력'})[k]+'</span></div>';
-  }).join('');
-  const vodLink=safeUrl(data.VODS.find(v=>v['매치ID']===e['매치ID']&&!v['세트번호']&&safeUrl(v['영상주소']))?.['영상주소']);
-  return '<article class="personal-match '+kind+'"><div class="personal-match-head"><div class="personal-match-meta"><span class="muted">'+formatDate(e,false)+'</span><span class="personal-event">'+E(e['대회명']||e['매치ID'])+'</span></div><div class="personal-match-opponent">'+avatar(m.opp)+'<div><span class="muted">상대</span><strong>'+E(m.opp)+'</strong></div>'+race(m.opp)+'</div><div class="personal-match-result"><strong class="personal-score"><span>'+m.w+'</span><i>:</i><span>'+m.l+'</span></strong><span class="personal-outcome '+kind+'">'+labels[kind]+'</span></div></div><div class="personal-set-grid">'+sets+'</div>'+(m.invalid?'<p class="result-caption">일부 세트 결과 확인 필요</p>':'')+(vodLink?'<div class="personal-vod">'+link(vodLink,'다시보기','subtle-button')+'</div>':'')+'</article>';
+ const matchesForPlayer=personalMatches(name);
+ const groups=matchesForPlayer.map(m=>{
+  const e=m.e,kind=m.result;
+  const sets=m.sets.map((r,i)=>({r,i})).filter(x=>x.r.valid);
+  const span=sets.length;
+  const videos=data.VODS.filter(v=>v['매치ID']===e['매치ID']&&safeUrl(v['영상주소']));
+  const whole=videos.find(v=>!v['세트번호']);
+  const videoMarkup=(whole?link(safeUrl(whole['영상주소']),'전체','personal-video-link'):'')+videos.filter(v=>v['세트번호']).map(v=>link(safeUrl(v['영상주소']),v['세트번호']+'SET','personal-video-link')).join('');
+  const identity='<td class="personal-table-date">'+formatDate(e,false)+'</td><td class="personal-table-opponent"><div class="personal-row-opponent"><strong>'+E(m.opp)+'</strong>'+race(m.opp)+'</div></td>';
+  return '<tbody class="personal-match-group '+kind+'">'+sets.map(({r,i},j)=>{
+   const k=r['승자']===name?'win':'loss';
+   return '<tr class="personal-set-row '+k+'">'+identity+'<td class="personal-table-set">'+(i+1)+'</td><td class="personal-table-map">'+E(r['맵']||'—')+'</td><td class="personal-table-result"><span class="personal-row-result '+k+'">'+(k==='win'?'승':'패')+'</span></td>'+(j===0?'<td class="personal-table-video match-meta" rowspan="'+span+'">'+(videoMarkup||'<span class="muted">—</span>')+'</td>':'')+'</tr>';
+  }).join('')+'</tbody>';
  }).join('');
- return '<section class="personal-history" aria-label="전체 경기 전적">'+heading('전체 경기 전적','<span class="muted">'+rows.length+'매치 · '+rows.reduce((sum,m)=>sum+m.n,0)+'세트 · 최신 경기순</span>')+(rows.length?'<div class="personal-history-list">'+cards+'</div>':empty('아직 등록된 경기 전적이 없습니다.'))+'</section>';
+ return '<section class="personal-history" aria-label="전체 경기 전적">'+heading('전체 경기 전적','<span class="muted">'+matchesForPlayer.length+'매치 · '+matchesForPlayer.reduce((sum,m)=>sum+m.n,0)+'세트 · 최신 경기순</span>')+(matchesForPlayer.length?'<div class="personal-table-wrap" tabindex="0" aria-label="전체 세트 기록 표"><table class="personal-record-table"><thead><tr><th scope="col">경기 날짜</th><th scope="col">상대 선수</th><th scope="col">세트</th><th scope="col">맵</th><th scope="col">승패</th><th scope="col">VOD</th></tr></thead>'+groups+'</table></div>':empty('아직 등록된 경기 전적이 없습니다.'))+'</section>';
 }
 function playersDetail(){const p=player(selected),s=statistics(data,selected);return '<div class="profile"><div class="profile-name">'+avatar(selected)+'<div><h2>'+E(selected)+'</h2>'+race(selected)+'</div></div>'+link(channel(p['채널주소']),'채널 보기','subtle-button')+'</div><div class="stat-grid">'+[['참가 매치',s.appear+'회'],['매치 전적',s.mw+'승 '+s.ml+'패'],['세트 전적',s.w+'승 '+s.l+'패'],['세트 승률',pct(s.w,s.l)]].map(([k,v])=>'<div class="stat"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+personalHistory(selected)+'<div class="stats-panels">'+statsTable('상대 선수별 세트 전적',s.opponents)+statsTable('상대 종족별 세트 전적',s.races)+statsTable('맵별 세트 전적',s.maps,true)+'</div>';}
 function players(){if(!data.PLAYERS.length)return heading('개인기록')+empty('등록된 선수가 없습니다.');if(!data.PLAYERS.some(p=>p['선수이름']===selected))selected=data.PLAYERS[0]['선수이름'];return heading('개인기록','<span class="muted">'+data.PLAYERS.length+'명 등록</span>')+'<div class="players-layout"><aside class="player-sidebar"><input class="search" id="playerSearch" placeholder="선수 검색" aria-label="선수 검색" value="'+E(search)+'"><div class="roster" id="roster">'+roster()+'</div></aside><div id="playerDetail">'+playersDetail()+'</div></div>';}
